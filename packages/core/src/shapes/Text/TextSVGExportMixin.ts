@@ -300,8 +300,7 @@ export class TextSVGExportMixin extends FabricObjectSVGExportMixin {
           lastColor,
           leftOffset + boxStart,
           textTopOffset,
-          // the line width doesn't include the char spacing after the last char
-          boxWidth - this._getWidthOfCharSpacing(),
+          boxWidth,
           heightOfLine,
         ),
       );
