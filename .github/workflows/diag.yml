@@ -1,0 +1,28 @@
+name: Diag text2
+on:
+  push:
+    branches: [diag-text2]
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+      - uses: ./.github/actions/cached-install
+        with:
+          node-version: 24.x
+          install-system-deps: false
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
+      - name: Upstream mode (compare only)
+        continue-on-error: true
+        run: xvfb-run pnpm --dir packages/e2e exec playwright test visual-output/rendering -g "Text with trailing spaces|Simple text test|Text with styles" --retries=0 --reporter=list
+      - run: mkdir -p out/upstream && cp -r packages/e2e/test-results out/upstream/ || true
+      - name: Write mode
+        env:
+          VISUALCI_SNAPSHOTS: '1'
+        run: xvfb-run pnpm --dir packages/e2e exec playwright test visual-output/rendering -g "Text with trailing spaces|Simple text test|Text with styles" --retries=0 --update-snapshots=all --reporter=list
+      - run: mkdir -p out/written && cp packages/e2e/tests/visual-output/rendering/index.spec.ts-snapshots/text/text{1,2,3}.png out/written/ && git status --short
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: diag
+          path: out/
