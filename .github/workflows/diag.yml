@@ -16,6 +16,11 @@ jobs:
       - name: Upstream mode (compare only)
         continue-on-error: true
         run: xvfb-run pnpm --dir packages/e2e exec playwright test visual-output/rendering -g "Text with trailing spaces|Simple text test|Text with styles" --retries=0 --reporter=list
+      - name: Strict compare (writes actual/diff)
+        continue-on-error: true
+        env:
+          DIAG_STRICT: '1'
+        run: xvfb-run pnpm --dir packages/e2e exec playwright test visual-output/rendering -g "Text with trailing spaces|Simple text test|Text with styles" --retries=0 --reporter=list
       - run: mkdir -p out/upstream && cp -r packages/e2e/test-results out/upstream/ || true
       - name: Write mode
         env:

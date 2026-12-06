@@ -63,7 +63,7 @@ test.describe('VISUAL RENDERING TESTS', () => {
               `browser snapshot`,
             ).toMatchSnapshot({
               name: snapshotName,
-              maxDiffPixelRatio: testCase.percentage,
+              maxDiffPixelRatio: process.env.DIAG_STRICT ? 0 : testCase.percentage,
             });
           } else {
             expect(
@@ -71,7 +71,7 @@ test.describe('VISUAL RENDERING TESTS', () => {
               `browser snapshot`,
             ).toMatchSnapshot({
               name: snapshotName,
-              maxDiffPixelRatio: testCase.percentage,
+              maxDiffPixelRatio: process.env.DIAG_STRICT ? 0 : testCase.percentage,
             });
           }
         });
@@ -93,7 +93,7 @@ test.describe('VISUAL RENDERING TESTS', () => {
               `node snapshot should match browser snapshot`,
             ).toMatchSnapshot({
               name: snapshotName,
-              maxDiffPixelRatio: testCase.percentage,
+              maxDiffPixelRatio: process.env.DIAG_STRICT ? 0 : testCase.percentage,
             });
           } else {
             canvas.renderAll();
@@ -103,7 +103,7 @@ test.describe('VISUAL RENDERING TESTS', () => {
               `node snapshot should match browser snapshot`,
             ).toMatchSnapshot({
               name: snapshotName,
-              maxDiffPixelRatio: testCase.percentage,
+              maxDiffPixelRatio: process.env.DIAG_STRICT ? 0 : testCase.percentage,
             });
           }
         });
