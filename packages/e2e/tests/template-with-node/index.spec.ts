@@ -3,7 +3,7 @@ import { createNodeSnapshot } from '../../utils/createNodeSnapshot';
 import { render } from './common';
 
 // VisualCI (fork only): put --update-snapshots back after the node step's 'none'.
-test.afterEach((_fixtures, testInfo) => {
+test.afterEach(({}, testInfo) => {
   if (process.env.VISUALCI_SNAPSHOTS) testInfo.config.updateSnapshots = 'all';
 });
 

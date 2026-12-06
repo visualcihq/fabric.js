@@ -28,7 +28,7 @@ test.describe('VISUAL RENDERING TESTS', () => {
     if (!goldenWriters.has(key)) goldenWriters.set(key, testCase.title);
   }
 
-  test.afterEach((_fixtures, testInfo) => {
+  test.afterEach(({}, testInfo) => {
     if (visualciSnapshots) testInfo.config.updateSnapshots = 'all';
   });
 
