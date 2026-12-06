@@ -31,3 +31,4 @@ docs/
 __screenshots__
 .vitest/
 .vitest-attachments
+visualci-out/
