@@ -29,6 +29,8 @@ jobs:
       - name: Build
         run: pnpm run build
       - name: Render every snapshot
+        env:
+          VISUALCI_SNAPSHOTS: '1'
         run: xvfb-run pnpm --dir packages/e2e exec playwright test --update-snapshots=all
       - name: Collect the snapshots
         if: ${{ !cancelled() }}

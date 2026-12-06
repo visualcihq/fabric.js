@@ -8,9 +8,29 @@ function dataURLOutputToBuffer(dataURL: string) {
   return Buffer.from(base64Data, 'base64');
 }
 
+// VisualCI (fork only): with VISUALCI_SNAPSHOTS set, every browser render is
+// written (as with --update-snapshots=all) and the setting is put back after
+// each test, so the 'none' of the node step can't carry over to the next test
+// in the same worker. Where several cases share one golden, only the first
+// writes it.
+const visualciSnapshots = !!process.env.VISUALCI_SNAPSHOTS;
+
 test.describe('VISUAL RENDERING TESTS', () => {
   const focusedTests = renderTests.filter((test) => test.only);
   const casesToRun = focusedTests.length > 0 ? focusedTests : renderTests;
+  const goldenWriters = new Map<string, string>();
+  for (const testCase of casesToRun) {
+    if (testCase.disabled === true || testCase.disabled === 'browser') continue;
+    const key = [
+      testCase.snapshotSuffix,
+      testCase.golden || `${testCase.title}.png`,
+    ].join('/');
+    if (!goldenWriters.has(key)) goldenWriters.set(key, testCase.title);
+  }
+
+  test.afterEach((_fixtures, testInfo) => {
+    if (visualciSnapshots) testInfo.config.updateSnapshots = 'all';
+  });
 
   for (const testCase of casesToRun) {
     if (testCase.disabled === true) {
@@ -26,7 +46,13 @@ test.describe('VISUAL RENDERING TESTS', () => {
       if (testCase.disabled !== 'browser') {
         await test.step(`browser - ${testCase.title}`, async () => {
           // enable and disable this inside the loop
-          config.config.updateSnapshots = 'missing';
+          config.config.updateSnapshots = !visualciSnapshots
+            ? 'missing'
+            : goldenWriters.get(
+                  [testCase.snapshotSuffix, goldenName].join('/'),
+                ) === testCase.title
+              ? 'all'
+              : 'none';
           const output = await page.evaluate(
             (testTitle) => renderingTestMap.get(testTitle)!(),
             testCase.title,
